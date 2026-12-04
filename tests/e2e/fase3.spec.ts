@@ -127,4 +127,57 @@ test.describe.serial("Fase 3 — Operação", () => {
     await page.getByRole("link", { name: PROJECT }).click();
     await expect(page.getByText("1 de 1")).toBeVisible();
   });
+
+  test("campanha com verba, números do dia e indicadores", async ({ page }) => {
+    await page.goto("/campaigns/new");
+    await page.getByRole("button", { name: "Criar campanha" }).click();
+    await expect(page.getByText("Selecione a plataforma")).toBeVisible();
+    await page.getByLabel("Nome da campanha *").fill(`Leads verão ${RUN}`);
+    await page.getByLabel("Cliente *").selectOption({ label: `${CO} (${CO} Ltda)` });
+    await page.getByLabel("Projeto").selectOption({ label: PROJECT });
+    await page.getByLabel("Plataforma *").selectOption("meta_ads");
+    await page.getByLabel("Objetivo").selectOption("Gerar leads");
+    await page.getByLabel("Status *").selectOption("ativa");
+    await page.getByLabel("Verba de mídia (R$)").fill("1.000,00");
+    await page.getByRole("button", { name: "Criar campanha" }).click();
+    await expect(page.getByText("Campanha criada.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Lançar números do dia" }).click();
+    await expect(page.getByText("Preencha ao menos um número")).toBeVisible();
+    await page.getByLabel("Impressões").fill("10000");
+    await page.getByLabel("Cliques").fill("20000");
+    await page.getByRole("button", { name: "Lançar números do dia" }).click();
+    await expect(page.getByText("Mais cliques que impressões")).toBeVisible();
+    await page.getByLabel("Cliques").fill("250");
+    await page.getByLabel("Investido (R$)").fill("300,00");
+    await page.getByLabel("Leads").fill("12");
+    await page.getByLabel("Conversões / vendas").fill("3");
+    await page.getByLabel("Receita gerada (R$)").fill("1.500,00");
+    await page.getByRole("button", { name: "Lançar números do dia" }).click();
+    await expect(page.getByText("Números lançados.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Custo por lead R$ 25,00")).toBeVisible();
+    await expect(page.getByText("5,00x")).toBeVisible();
+    await expect(page.getByText("30% de R$ 1.000,00")).toBeVisible();
+    await shot(page, "f3-05-campanha");
+    await page.goto("/campaigns?q=" + encodeURIComponent(`Leads verão ${RUN}`));
+    await expect(page.getByRole("cell", { name: "R$ 25,00" })).toBeVisible();
+  });
+
+  test("briefing pelo Método TESE: rascunho e aprovação", async ({ page }) => {
+    await page.goto("/briefings/new");
+    await page.getByLabel("Título *").fill(`Briefing verão ${RUN}`);
+    await page.getByLabel("Cliente *").selectOption({ label: `${CO} (${CO} Ltda)` });
+    await page.getByLabel("Público-alvo").fill("Famílias do bairro, 25 a 45 anos");
+    await page.getByLabel("Status *").selectOption("aprovado");
+    await page.getByRole("button", { name: "Criar briefing" }).click();
+    await expect(page.getByText("Defina o objetivo antes de enviar ou aprovar")).toBeVisible();
+    await expect(page.getByLabel("Público-alvo")).toHaveValue("Famílias do bairro, 25 a 45 anos");
+    await page.getByLabel("Objetivo").fill("40 pedidos por semana no delivery");
+    await page.getByRole("button", { name: "Criar briefing" }).click();
+    await expect(page.getByText("Briefing criado.")).toBeVisible();
+    await expect(page.getByText("40 pedidos por semana no delivery")).toBeVisible();
+    await expect(page.getByRole("heading", { name: new RegExp(`Briefing verão ${RUN}`) }).getByText("Aprovado")).toBeVisible();
+    await shot(page, "f3-06-briefing");
+  });
 });
