@@ -35,7 +35,7 @@ export const navigation: NavGroup[] = [
       { href: "/opportunities", label: "Funil comercial", icon: KanbanSquare, permission: "opportunities.read", phase: 2, description: "Kanban de negociações com etapas, valores, probabilidade e previsão de receita." },
       { href: "/proposals", label: "Propostas", icon: FileText, permission: "proposals.read", phase: 2, description: "Propostas comerciais com itens do catálogo de serviços." },
       { href: "/sales", label: "Vendas", icon: ShoppingBag, permission: "sales.read", phase: 2, description: "Vendas confirmadas por vendedor e período." },
-      { href: "/services", label: "Serviços e pacotes", icon: Package, permission: "services.read", phase: 2, description: "Catálogo de serviços da agência, preços, custos e planos mensais." },
+      { href: "/services", label: "Serviços", icon: Package, permission: "services.read", phase: 2, description: "Catálogo de serviços da TESE com forma de cobrança, preço e custo." },
       { href: "/contracts", label: "Contratos", icon: FileSignature, permission: "contracts.read", phase: 2, description: "Contratos, vigências, renovações e fees recorrentes." },
     ],
   },

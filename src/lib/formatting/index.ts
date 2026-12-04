@@ -10,7 +10,19 @@ export const formatPercent = (v: number | null | undefined) => (v == null || !Nu
 
 export function formatDate(d: string | Date) {
   const date = typeof d === "string" ? new Date(d.length === 10 ? `${d}T12:00:00` : d) : d;
-  return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: TZ }).format(date);
+}
+
+/** Fuso da operação da TESE (Fortaleza, UTC-3). */
+export const TZ = "America/Fortaleza";
+
+export function formatDateTime(d: string | Date) {
+  return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(typeof d === "string" ? new Date(d) : d);
+}
+
+/** Data de hoje (AAAA-MM-DD) no fuso da operação. */
+export function todayIso() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
 }
 
 /** Variação percentual entre períodos; null quando não há base de comparação. */
@@ -22,4 +34,9 @@ export function percentChange(current: number, previous: number | null | undefin
 
 export function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
+}
+
+/** Data (AAAA-MM-DD) daqui a N dias no fuso da operação. */
+export function addDaysIso(days: number) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(Date.now() + days * 864e5));
 }
