@@ -114,7 +114,7 @@ test.describe.serial("Fase 5 — Automações", () => {
       await expect(page.getByText("Selecione: cliente.")).toBeVisible();
       await page.getByLabel("Cliente").selectOption({ index: 1 });
       await page.getByRole("button", { name: "Analisar" }).click();
-      await expect(page.getByText(/chave da IA foi recusada|sem créditos|Não foi possível falar|permissão para este modelo/).or(page.getByLabel("Resultado da análise"))).toBeVisible({ timeout: 60_000 });
+      await expect(page.getByText(/chave da IA foi recusada|formato de chave|sem créditos|Não foi possível falar|permissão para este modelo/).or(page.getByLabel("Resultado da análise"))).toBeVisible({ timeout: 60_000 });
     }
     await shot(page, "f5-03-ia");
   });

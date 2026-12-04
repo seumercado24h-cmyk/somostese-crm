@@ -24,12 +24,14 @@ export function AiForm({ options, initial, period, disabled }: {
   const [state, action] = useActionState<AiState, FormData>(runAi, {});
   const [kind, setKind] = useState<keyof typeof KINDS>((initial.kind in KINDS ? initial.kind : "cliente") as keyof typeof KINDS);
   const v = state.values ?? {};
+  // O React limpa o formulário depois de cada envio; remontar o seletor mantém o tipo escolhido na tela.
+  const stamp = `${state.error ?? ""}|${state.output?.length ?? ""}|${state.label ?? ""}`;
   const label = { cliente: "Cliente", oportunidade: "Negociação", atendimento: "Atendimento", ticket: "Ticket" } as const;
   return (
     <div className="grid gap-5">
       <form action={action} noValidate className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <Field id="ai-kind" label="O que você precisa">
-          <NativeSelect id="ai-kind" name="kind" value={kind} onChange={(e) => setKind(e.target.value as keyof typeof KINDS)}>
+          <NativeSelect id="ai-kind" name="kind" key={stamp} defaultValue={kind} onChange={(e) => setKind(e.target.value as keyof typeof KINDS)}>
             {Object.entries(KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </NativeSelect>
         </Field>

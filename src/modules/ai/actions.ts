@@ -13,6 +13,10 @@ Responda sempre em português do Brasil, com linguagem direta de quem trabalha e
 Use somente os dados fornecidos. Quando um dado faltar, diga que falta; nunca invente números, nomes, datas ou fatos.
 Formato: títulos curtos começando com "## " e itens começando com "- ". Sem tabelas, sem negrito com asteriscos. Seja objetivo: no máximo cerca de 350 palavras.`;
 
+function apiKeyShape() {
+  return (process.env.ANTHROPIC_API_KEY ?? "").trim().replace(/^["']|["']$/g, "").trim();
+}
+
 export async function runAi(_: AiState, fd: FormData): Promise<AiState> {
   const g = await guard("ai.use");
   if (!g.ok) return { error: g.state.error };
@@ -32,7 +36,9 @@ export async function runAi(_: AiState, fd: FormData): Promise<AiState> {
     supabase.from("ai_requests").insert({ profile_id: g.session.profile.id, kind, entity_id: kind === "relatorio" ? null : id, entity_label: ctx.label.slice(0, 200), ...row });
 
   try {
-    const client = new Anthropic();
+    // Aspas, espaços e quebras de linha coladas junto com a chave na Vercel não devem derrubar a IA.
+    const apiKey = apiKeyShape();
+    const client = new Anthropic({ apiKey });
     const response = await client.beta.messages.create({
       model: MODEL,
       max_tokens: 4000,
@@ -45,11 +51,13 @@ export async function runAi(_: AiState, fd: FormData): Promise<AiState> {
     });
     if (response.stop_reason === "refusal") {
       await log({ status: "falha", error: "Análise recusada pelo modelo.", model: response.model });
+      revalidatePath("/ai");
       return { error: "A IA não conseguiu fazer esta análise. Tente outro registro.", values, kind };
     }
     const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
     if (!text) {
       await log({ status: "falha", error: `Resposta vazia (${response.stop_reason})`, model: response.model });
+      revalidatePath("/ai");
       return { error: "A IA não devolveu texto. Tente de novo.", values, kind };
     }
     await log({ status: "sucesso", output: text, input_tokens: response.usage.input_tokens, output_tokens: response.usage.output_tokens, model: response.model });
@@ -57,11 +65,12 @@ export async function runAi(_: AiState, fd: FormData): Promise<AiState> {
     return { ok: true, output: text, label: ctx.label, kind, values };
   } catch (e) {
     let msg = "Não foi possível falar com a IA agora. Tente em instantes.";
-    if (e instanceof Anthropic.AuthenticationError) msg = "A chave da IA foi recusada. Confira a ANTHROPIC_API_KEY na Vercel.";
+    if (e instanceof Anthropic.AuthenticationError) msg = /^sk-ant-api\d\d-/.test(apiKeyShape()) ? "A chave da IA foi recusada pela Anthropic: ela pode ter sido apagada ou copiada pela metade. Gere outra e troque a ANTHROPIC_API_KEY na Vercel." : "A chave salva na Vercel não tem o formato de chave da API (deve começar com sk-ant-api03-). Troque a ANTHROPIC_API_KEY.";
     else if (e instanceof Anthropic.PermissionDeniedError) msg = "A conta da IA não tem permissão para este modelo ou está sem créditos.";
     else if (e instanceof Anthropic.RateLimitError) msg = "Muitas análises seguidas. Aguarde um minuto e tente de novo.";
     else if (e instanceof Anthropic.BadRequestError && /credit|balance/i.test(e.message)) msg = "A conta da IA está sem créditos. Adicione créditos no console da Anthropic.";
     await log({ status: "falha", error: e instanceof Error ? e.message.slice(0, 500) : "erro desconhecido", model: MODEL });
+    revalidatePath("/ai");
     return { error: msg, values, kind };
   }
 }
