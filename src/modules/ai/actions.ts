@@ -66,7 +66,7 @@ export async function runAi(_: AiState, fd: FormData): Promise<AiState> {
     return { ok: true, output: text, label: ctx.label, kind, values };
   } catch (e) {
     let msg = "Não foi possível falar com a IA agora. Tente em instantes.";
-    if (e instanceof Anthropic.AuthenticationError) msg = /^sk-ant-api\d\d-/.test(apiKeyShape()) ? "A chave da IA foi recusada pela Anthropic: ela pode ter sido apagada ou copiada pela metade. Gere outra e troque a ANTHROPIC_API_KEY na Vercel." : "A chave salva na Vercel não tem o formato de chave da API (deve começar com sk-ant-api03-). Troque a ANTHROPIC_API_KEY.";
+    if (e instanceof Anthropic.AuthenticationError) msg = "A Anthropic recusou a chave salva na Vercel (ANTHROPIC_API_KEY). Gere uma chave em console.anthropic.com → API Keys, troque o valor na Vercel e publique de novo.";
     else if (e instanceof Anthropic.PermissionDeniedError) msg = "A conta da IA não tem permissão para este modelo ou está sem créditos.";
     else if (e instanceof Anthropic.RateLimitError) msg = "Muitas análises seguidas. Aguarde um minuto e tente de novo.";
     else if (e instanceof Anthropic.BadRequestError && /credit|balance/i.test(e.message)) msg = "A conta da IA está sem créditos. Adicione créditos no console da Anthropic.";
