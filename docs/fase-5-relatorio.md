@@ -32,3 +32,8 @@ Migrações `20261211000001_automations.sql`, `20261211000002_reports.sql`, `202
 
 ## Fica para depois
 Financeiro (faturas e comissões) ainda sem telas; a receita dos relatórios usa vendas e fees cadastrados.
+
+## Como ligar a IA
+1. Em console.anthropic.com → Settings → API Keys, criar uma chave (começa com `sk-ant-api03-`).
+2. Na Vercel, projeto somostese-crm → Settings → Environment Variables, criar `ANTHROPIC_API_KEY` com essa chave em Production (e Preview, se usar).
+3. Publicar de novo (um novo commit ou Redeploy). A variável só vale para publicações feitas depois de salva.
