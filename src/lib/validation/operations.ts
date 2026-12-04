@@ -171,3 +171,80 @@ export const briefingSchema = z
     ...Object.fromEntries(BRIEFING_KEYS.map((k) => [k, opt(4000)])),
   })
   .refine((d) => !!(d as Record<string, unknown>).objetivo || d.status === "rascunho", { path: ["objetivo"], message: "Defina o objetivo antes de enviar ou aprovar" });
+
+// ---------------- Tickets ----------------
+export const TICKET_CATEGORIES = {
+  criativo: "Criativo / peças", midia: "Mídia / anúncios", tecnico: "Técnico / site", comercial: "Comercial", financeiro: "Financeiro",
+  contratual: "Contratual", administrativo: "Administrativo", operacional: "Operacional", cancelamento: "Cancelamento", ativacao: "Ativação",
+} as const;
+export const TICKET_PRIORITY = { baixa: "Baixa", media: "Média", alta: "Alta", critica: "Crítica" } as const;
+export const TICKET_PRIORITY_VARIANT = { baixa: "outline", media: "neutral", alta: "warning", critica: "destructive" } as const;
+export const TICKET_STATUS = {
+  aberto: "Aberto", em_atendimento: "Em atendimento", aguardando_cliente: "Aguardando cliente", aguardando_terceiro: "Aguardando terceiro",
+  resolvido: "Resolvido", encerrado: "Encerrado",
+} as const;
+export const TICKET_STATUS_VARIANT = { aberto: "brand", em_atendimento: "brand", aguardando_cliente: "warning", aguardando_terceiro: "warning", resolvido: "success", encerrado: "outline" } as const;
+export const TICKET_SLA_LABEL = { critica: "4 horas", alta: "1 dia", media: "2 dias", baixa: "5 dias" } as const;
+
+export const ticketSchema = z
+  .object({
+    subject: z.string().trim().min(3, "Descreva o assunto").max(200),
+    category: enumOf(TICKET_CATEGORIES, "Selecione a categoria"),
+    priority: enumOf(TICKET_PRIORITY, "Selecione a prioridade"),
+    status: enumOf(TICKET_STATUS, "Selecione o status").optional().default("aberto"),
+    companyId: optUuid,
+    contactId: optUuid,
+    assigneeId: optUuid,
+    dueAt: localDateTime,
+    description: opt(4000),
+    solution: opt(4000),
+  })
+  .refine((d) => !["resolvido", "encerrado"].includes(d.status) || !!d.solution, { path: ["solution"], message: "Descreva a solução para resolver o ticket" });
+
+export const noteSchema = z.object({ ticketId: z.uuid(), body: z.string().trim().min(1, "Escreva o comentário").max(4000) });
+
+// ---------------- Atendimento ----------------
+export const CHANNELS = { whatsapp: "WhatsApp", instagram: "Instagram", telefone: "Telefone", email: "E-mail", chat: "Chat do site", interno: "Interno" } as const;
+export const CONVERSATION_STATUS = { aberta: "Aberta", aguardando_equipe: "Aguardando equipe", aguardando_cliente: "Aguardando cliente", encerrada: "Encerrada" } as const;
+export const CONVERSATION_STATUS_VARIANT = { aberta: "brand", aguardando_equipe: "destructive", aguardando_cliente: "warning", encerrada: "outline" } as const;
+export const DIRECTIONS = { entrada: "Cliente escreveu", saida: "Equipe respondeu", interna: "Nota interna" } as const;
+
+export const conversationSchema = z
+  .object({
+    channel: enumOf(CHANNELS, "Selecione o canal"),
+    subject: z.string().trim().min(3, "Descreva o assunto").max(200),
+    companyId: optUuid,
+    contactId: optUuid,
+    assigneeId: optUuid,
+    priority: enumOf(TASK_PRIORITY, "Selecione a prioridade"),
+    firstMessage: opt(4000),
+  })
+  .refine((d) => d.companyId || d.contactId, { path: ["companyId"], message: "Informe o cliente ou o contato" });
+
+export const messageSchema = z.object({
+  conversationId: z.uuid(),
+  direction: enumOf(DIRECTIONS, "Selecione o tipo"),
+  body: z.string().trim().min(1, "Escreva a mensagem").max(4000),
+});
+
+export const closeConversationSchema = z.object({
+  id: z.uuid(),
+  satisfaction: z.union([z.literal(""), z.enum(["1", "2", "3", "4", "5"])]).optional().transform((v) => (v ? Number(v) : null)),
+});
+
+// ---------------- Agenda ----------------
+export const APPOINTMENT_TYPES = { reuniao: "Reunião", visita: "Visita", ligacao: "Ligação", follow_up: "Follow-up", gravacao: "Gravação / captação", prazo: "Prazo", lembrete: "Lembrete" } as const;
+
+export const appointmentSchema = z
+  .object({
+    title: z.string().trim().min(2, "Informe o título").max(200),
+    type: enumOf(APPOINTMENT_TYPES, "Selecione o tipo"),
+    startsAt: localDateTime.refine((v) => v !== null, "Informe data e hora de início"),
+    endsAt: localDateTime,
+    location: opt(300),
+    ownerId: optUuid,
+    companyId: optUuid,
+    contactId: optUuid,
+    description: opt(4000),
+  })
+  .refine((d) => !d.endsAt || !d.startsAt || d.endsAt >= d.startsAt, { path: ["endsAt"], message: "O fim deve ser depois do início" });

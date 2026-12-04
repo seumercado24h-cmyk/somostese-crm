@@ -47,3 +47,23 @@ export function toTaskItems(rows: TaskRow[], nowLocal: string, withContext = tru
     };
   });
 }
+
+/** Prazo vencido ou perto de vencer (menos de 25% do tempo restante), no fuso da operação. */
+export function slaState(dueIso: string | null, openedIso: string, done: boolean, nowIso: string): "ok" | "warn" | "late" | null {
+  if (!dueIso || done) return null;
+  const due = Date.parse(dueIso), now = Date.parse(nowIso), opened = Date.parse(openedIso);
+  if (now > due) return "late";
+  return (due - now) < (due - opened) * 0.25 ? "warn" : "ok";
+}
+
+export const loadContactsWithCompany = cache(async () => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("contacts").select("id, full_name, company_id").order("full_name").limit(3000);
+  return (data ?? []).map((c) => ({ id: c.id, name: c.full_name, company_id: c.company_id as string | null }));
+});
+
+const fmtLocal = (iso: string) => {
+  const [d, h] = toLocalInput(iso).split("T");
+  return `${d!.split("-").reverse().join("/")} ${h}`;
+};
+export { fmtLocal };

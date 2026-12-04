@@ -180,4 +180,72 @@ test.describe.serial("Fase 3 — Operação", () => {
     await expect(page.getByRole("heading", { name: new RegExp(`Briefing verão ${RUN}`) }).getByText("Aprovado")).toBeVisible();
     await shot(page, "f3-06-briefing");
   });
+
+  test("ticket com protocolo, prazo padrão e solução obrigatória", async ({ page }) => {
+    await page.goto("/tickets/new");
+    await page.getByRole("button", { name: "Abrir ticket" }).click();
+    await expect(page.getByText("Descreva o assunto")).toBeVisible();
+    await page.getByLabel("Assunto *").fill(`Ajustar arte do cardápio ${RUN}`);
+    await page.getByLabel("Categoria *").selectOption("criativo");
+    await page.getByLabel("Prioridade *").selectOption("critica");
+    await expect(page.getByText("Prazo padrão: 4 horas")).toBeVisible();
+    await page.getByLabel("Cliente", { exact: true }).selectOption({ label: `${CO} (${CO} Ltda)` });
+    await page.getByLabel("Solicitante").selectOption({ label: "Carla Mendes" });
+    await page.getByRole("button", { name: "Abrir ticket" }).click();
+    await expect(page.getByText(/Ticket aberto com o protocolo \d{8}-\d{6}/)).toBeVisible();
+    await page.getByLabel("Comentário").fill("Cliente mandou a foto nova por WhatsApp");
+    await page.getByRole("button", { name: "Comentar" }).click();
+    await expect(page.getByText("Comentário adicionado.")).toBeVisible();
+    await page.getByLabel("Status *").selectOption("resolvido");
+    await page.getByRole("button", { name: "Salvar ticket" }).click();
+    await expect(page.getByText("Descreva a solução para resolver o ticket")).toBeVisible();
+    await page.getByLabel("Solução *").fill("Arte refeita e enviada");
+    await page.getByRole("button", { name: "Salvar ticket" }).click();
+    await expect(page.getByText("Ticket atualizado.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/Status: aberto → resolvido/)).toBeVisible();
+    await expect(page.getByText("Cliente mandou a foto nova por WhatsApp")).toBeVisible();
+    await shot(page, "f3-07-ticket");
+  });
+
+  test("atendimento registra conversa, primeira resposta e encerramento", async ({ page }) => {
+    await page.goto("/service/new");
+    await page.getByRole("button", { name: "Abrir atendimento" }).click();
+    await expect(page.getByText("Informe o cliente ou o contato")).toBeVisible();
+    await page.getByLabel("Assunto *").fill(`Dúvida sobre fatura ${RUN}`);
+    await page.getByLabel("Cliente", { exact: true }).selectOption({ label: `${CO} (${CO} Ltda)` });
+    await page.getByLabel("Contato", { exact: true }).selectOption({ label: "Carla Mendes" });
+    await page.getByLabel("O que o cliente disse").fill("Oi, recebi a fatura e queria entender o valor");
+    await page.getByRole("button", { name: "Abrir atendimento" }).click();
+    await expect(page.getByText("Oi, recebi a fatura e queria entender o valor")).toBeVisible();
+    await expect(page.getByRole("heading", { name: new RegExp(`Dúvida sobre fatura ${RUN}`) }).getByText("Aguardando equipe")).toBeVisible();
+    await page.getByLabel("Mensagem").fill("Olá Carla! O valor inclui a verba de mídia de novembro.");
+    await page.getByRole("button", { name: "Registrar" }).click();
+    await expect(page.getByText("O valor inclui a verba de mídia")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: new RegExp(`Dúvida sobre fatura ${RUN}`) }).getByText("Aguardando cliente")).toBeVisible();
+    await expect(page.getByText(/primeira resposta em/)).toBeVisible();
+    await page.getByLabel("Satisfação do cliente").selectOption("5");
+    await page.getByRole("button", { name: "Encerrar atendimento" }).click();
+    await expect(page.getByRole("button", { name: "Reabrir atendimento" })).toBeVisible();
+    await shot(page, "f3-08-atendimento");
+  });
+
+  test("agenda: compromisso aparece no dia certo", async ({ page }) => {
+    const day = fortaleza(2);
+    await page.goto(`/agenda/new?dia=${day}`);
+    await page.getByLabel("Título *").fill(`Gravação reels ${RUN}`);
+    await page.getByLabel("Tipo *").selectOption("gravacao");
+    await page.getByLabel("Início *").fill(`${day}T21:30`);
+    await page.getByLabel("Fim").fill(`${day}T20:00`);
+    await page.getByRole("button", { name: "Agendar" }).click();
+    await expect(page.getByText("O fim deve ser depois do início")).toBeVisible();
+    await page.getByLabel("Fim").fill(`${day}T23:00`);
+    await page.getByLabel("Cliente", { exact: true }).selectOption({ label: `${CO} (${CO} Ltda)` });
+    await page.getByLabel("Local ou link").fill("Loja do bairro");
+    await page.getByRole("button", { name: "Agendar" }).click();
+    await expect(page.getByText("Compromisso agendado.")).toBeVisible();
+    await expect(page.getByRole("link", { name: new RegExp(`21:30–23:00.*Gravação reels ${RUN}`) })).toBeVisible();
+    await shot(page, "f3-09-agenda");
+  });
 });
