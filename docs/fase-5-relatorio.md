@@ -25,7 +25,7 @@ Vendas por período e por vendedor, conversão de leads, receita, novos clientes
 Resumo de cliente (com riscos de cancelamento e oportunidades), análise de oportunidade com próximos passos, resumo de atendimento com sugestão de resposta, classificação de chamado e relatório executivo do período. A IA só recebe dados que o próprio usuário pode ver (mesmas regras de acesso do CRM) e não recebe telefone, e-mail nem CNPJ. Cada pedido fica registrado com status e consumo. Sem chave configurada, a tela avisa e o botão fica desligado, sem resultado inventado. Atalho "Analisar com IA" na ficha de Customer Success.
 
 ## Banco
-Migrações `20261211000001_automations.sql`, `20261211000002_reports.sql` e `20261211000003_ai.sql`, todas aplicadas na nuvem.
+Migrações `20261211000001_automations.sql`, `20261211000002_reports.sql`, `20261211000003_ai.sql` e `20261211000004_ai_org.sql` (organização preenchida em cada análise), todas aplicadas na nuvem.
 
 ## Testes
 `tests/e2e/fase5.spec.ts`: 6 testes passando (regras e validação, rodízio, executar agora, expansão, relatórios com exportação, IA).
