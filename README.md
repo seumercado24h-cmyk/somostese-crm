@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SOMOSTESE CRM Intelligence
 
-## Getting Started
+CRM interno da TESE (Marketing | Vendas | Audiovisual). Next.js 16 + TypeScript + Tailwind + Supabase (Auth, Postgres com RLS, Storage) + PWA.
 
-First, run the development server:
+## Rodar localmente
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. `npm install`
+2. Supabase local (Docker): `npx supabase start`
+3. Copie `.env.example` para `.env.local` e preencha com as chaves mostradas pelo `supabase status`.
+4. `npm run dev` e abra `http://localhost:3000/setup` para criar a organização e o primeiro administrador (exige o `SETUP_TOKEN`).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Publicar em um projeto Supabase na nuvem
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. `npx supabase link --project-ref <ref>` e `npx supabase db push` (aplica `supabase/migrations`).
+2. No painel do Supabase: desative cadastro público, ative MFA TOTP, configure SMTP e adicione `<SITE_URL>/auth/callback` nas URLs de redirecionamento.
+3. Configure as variáveis do `.env.example` na hospedagem. A `SUPABASE_SERVICE_ROLE_KEY` fica só no servidor.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Testes
 
-## Learn More
+| Comando | O que verifica |
+| --- | --- |
+| `npm run test:db` | RLS, isolamento entre organizações, permissões, auditoria e cálculos do dashboard |
+| `npm test` | Testes unitários (períodos, formatação, validação) |
+| `npm run test:e2e` | Fluxos completos no navegador (precisa do app rodando em produção na porta 3000) |
+| `npm run typecheck` / `npm run lint` | Tipos e lint |
 
-To learn more about Next.js, take a look at the following resources:
+## Estrutura
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/(auth)` login, recuperação de senha, MFA e setup
+- `src/app/(dashboard)` cada módulo em sua própria rota
+- `src/modules/*` server actions e regras por módulo
+- `src/config/navigation.ts` menu, permissões e fase de cada módulo
+- `src/styles/tokens.css` tokens da marca (preto #111111, creme #F2EFEA, laranja #E94B2B)
+- `public/brand` logos oficiais da TESE (não redesenhar)
+- `supabase/migrations` schema, segurança (RLS) e funções do dashboard
