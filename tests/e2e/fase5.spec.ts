@@ -115,6 +115,9 @@ test.describe.serial("Fase 5 — Automações", () => {
       await page.getByLabel("Cliente").selectOption({ index: 1 });
       await page.getByRole("button", { name: "Analisar" }).click();
       await expect(page.getByText(/chave da IA foi recusada|formato de chave|sem créditos|Não foi possível falar|permissão para este modelo/).or(page.getByLabel("Resultado da análise"))).toBeVisible({ timeout: 60_000 });
+      // Toda análise, inclusive a que falhou, entra no histórico.
+      await page.reload();
+      await expect(page.getByRole("group").filter({ hasText: "Resumo do cliente" }).first()).toBeVisible();
     }
     await shot(page, "f5-03-ia");
   });
