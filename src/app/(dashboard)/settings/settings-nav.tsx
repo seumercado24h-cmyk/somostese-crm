@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/settings", label: "Organização", perm: "settings.read" },
+  { href: "/settings/brand", label: "Marca", perm: "settings.read" },
+  { href: "/settings/pipeline", label: "Funil", perm: "pipeline.read" },
   { href: "/settings/users", label: "Usuários e equipes", perm: "users.read" },
   { href: "/settings/goals", label: "Metas", perm: "goals.read" },
   { href: "/settings/profile", label: "Meu perfil", perm: null },

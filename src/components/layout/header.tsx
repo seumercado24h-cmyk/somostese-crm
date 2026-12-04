@@ -21,7 +21,7 @@ export function Header({ user, unreadNotifications }: Props) {
   const [q, setQ] = useState("");
   const [pending, start] = useTransition();
   const current = findNavItem(pathname);
-  const title = pathname.startsWith("/search") ? "Busca" : pathname.startsWith("/notifications") ? "Notificações" : current?.label ?? "SomosTese CRM";
+  const title = pathname.startsWith("/search") ? "Busca" : pathname.startsWith("/notifications") ? "Notificações" : current?.label ?? "CRM";
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">

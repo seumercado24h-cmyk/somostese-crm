@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate } from "@/lib/formatting";
 import { formatCnpj } from "@/lib/validation/br";
 import { PrintButton } from "./print-button";
+import { getBranding } from "@/lib/branding";
 
 export const metadata = { title: "Proposta comercial" };
 
@@ -14,7 +15,7 @@ function Section({ title, rows, suffix }: { title: string; rows: Item[]; suffix?
   if (!rows.length) return null;
   return (
     <section className="mt-8 break-inside-avoid">
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#E94B2B]">{title}</h2>
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-[var(--brand-orange)]">{title}</h2>
       <table className="w-full text-sm">
         <thead><tr className="border-b border-[#111111]/20 text-left"><th className="py-2 font-semibold">Serviço</th><th className="py-2 text-right font-semibold">Qtd.</th><th className="py-2 text-right font-semibold">Valor</th><th className="py-2 text-right font-semibold">Total</th></tr></thead>
         <tbody>
@@ -39,6 +40,7 @@ export default async function PrintProposalPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data: p } = await supabase.from("proposals").select("*, company:companies(legal_name, trade_name, cnpj, city, state), owner:profiles!proposals_owner_id_fkey(full_name, email)").eq("id", id).maybeSingle();
   if (!p) notFound();
+  const brand = await getBranding();
   const { data: items } = await supabase.from("proposal_items").select("id, description, billing_type, quantity, unit_price, discount, total").eq("proposal_id", id).order("created_at");
   const c = p.company as unknown as { legal_name: string; trade_name: string | null; cnpj: string | null; city: string | null; state: string | null } | null;
   const owner = p.owner as unknown as { full_name: string; email: string | null } | null;
@@ -52,7 +54,7 @@ export default async function PrintProposalPage({ params }: { params: Promise<{ 
     <main className="min-h-dvh bg-[#F2EFEA] px-4 py-8 text-[#111111] print:bg-white print:p-0">
       <div className="mx-auto mb-4 flex max-w-3xl justify-end"><PrintButton /></div>
       <article className="mx-auto max-w-3xl rounded-2xl bg-white p-8 shadow-sm print:max-w-none print:rounded-none print:p-0 print:shadow-none sm:p-12">
-        <header className="flex items-start justify-between gap-4 border-b-4 border-[#E94B2B] pb-6">
+        <header className="flex items-start justify-between gap-4 border-b-4 border-[var(--brand-orange)] pb-6">
           <BrandLogo height={36} priority />
           <div className="text-right text-sm">
             <p className="font-semibold">Proposta nº {p.number}</p>
@@ -81,13 +83,13 @@ export default async function PrintProposalPage({ params }: { params: Promise<{ 
 
         {p.conditions && (
           <section className="mt-8 break-inside-avoid">
-            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#E94B2B]">Condições comerciais</h2>
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-[var(--brand-orange)]">Condições comerciais</h2>
             <p className="whitespace-pre-line text-sm leading-relaxed">{p.conditions}</p>
           </section>
         )}
         <footer className="mt-12 border-t border-[#111111]/10 pt-4 text-xs text-[#111111]/70">
           {owner && <p>Responsável: <strong className="text-[#111111]">{owner.full_name}</strong>{owner.email ? ` · ${owner.email}` : ""}</p>}
-          <p>SOMOSTESE</p>
+          <p>{brand.name}</p>
         </footer>
       </article>
     </main>
