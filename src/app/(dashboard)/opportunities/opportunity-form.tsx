@@ -15,9 +15,9 @@ export type OpportunityValues = {
 
 const money = (n: number | null | undefined) => (n ? String(n).replace(".", ",") : "");
 
-export function OpportunityForm({ opportunity, companies, contacts, stages, members, currentUserId, presetCompany }: {
+export function OpportunityForm({ opportunity, companies, contacts, stages, members, currentUserId, presetCompany, presetStage }: {
   opportunity?: OpportunityValues; companies: Opt[]; contacts: { id: string; name: string; company_id: string | null }[];
-  stages: Opt[]; members: Opt[]; currentUserId: string; presetCompany?: string;
+  stages: Opt[]; members: Opt[]; currentUserId: string; presetCompany?: string; presetStage?: string;
 }) {
   const [state, action] = useActionState<FormState, FormData>(saveOpportunity, {});
   const fe = state.fieldErrors ?? {};
@@ -48,7 +48,7 @@ export function OpportunityForm({ opportunity, companies, contacts, stages, memb
         </NativeSelect>
       </Field>
       <Field id="stageId" label="Etapa do funil *" error={fe.stageId}>
-        <NativeSelect id="stageId" name="stageId" defaultValue={val("stageId", opportunity?.stage_id ?? stages[0]?.id)} aria-invalid={!!fe.stageId}>
+        <NativeSelect id="stageId" name="stageId" defaultValue={val("stageId", opportunity?.stage_id ?? presetStage ?? stages[0]?.id)} aria-invalid={!!fe.stageId}>
           {stages.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </NativeSelect>
       </Field>

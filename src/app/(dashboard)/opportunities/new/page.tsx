@@ -21,7 +21,7 @@ export default async function NewOpportunityPage({ searchParams }: { searchParam
       {!companies.length ? (
         <Alert type="info" title="Cadastre a empresa primeiro">Toda negociação pertence a uma empresa. <Link className="font-semibold underline" href="/companies/new">Cadastrar empresa</Link></Alert>
       ) : (
-        <Card><CardContent className="pt-6"><OpportunityForm companies={companies} contacts={contacts} stages={open} members={members} currentUserId={s.user.id} presetCompany={sp.company} /></CardContent></Card>
+        <Card><CardContent className="pt-6"><OpportunityForm companies={companies} contacts={contacts} stages={open} members={members} currentUserId={s.user.id} presetCompany={sp.company} presetStage={open.some((x) => x.id === sp.stage) ? sp.stage : undefined} /></CardContent></Card>
       )}
     </div>
   );

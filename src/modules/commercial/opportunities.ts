@@ -35,20 +35,6 @@ export async function saveOpportunity(_: FormState, fd: FormData): Promise<FormS
   redirect(`/opportunities?nova=1`);
 }
 
-/** Move a negociação para outra etapa aberta (kanban). */
-export async function moveOpportunity(fd: FormData) {
-  const g = await guard("opportunities.update");
-  if (!g.ok) return;
-  const id = String(fd.get("id") ?? "");
-  const stageId = String(fd.get("stageId") ?? "");
-  const supabase = await createClient();
-  const { data: stage } = await supabase.from("pipeline_stages").select("is_won, is_lost, probability").eq("id", stageId).maybeSingle();
-  if (!stage || stage.is_won || stage.is_lost) return;
-  await supabase.from("opportunities").update({ stage_id: stageId, probability: stage.probability }).eq("id", id).eq("status", "aberta");
-  revalidatePath("/opportunities");
-  revalidatePath(`/opportunities/${id}`);
-}
-
 export async function loseOpportunity(_: FormState, fd: FormData): Promise<FormState> {
   const g = await guard("opportunities.update");
   if (!g.ok) return g.state;
@@ -78,4 +64,18 @@ export async function reopenOpportunity(fd: FormData) {
   await supabase.from("opportunities").update({ status: "aberta", closed_at: null, lost_reason: null, stage_id: stage.id, probability: stage.probability }).eq("id", id).eq("status", "perdida");
   revalidatePath("/opportunities");
   revalidatePath(`/opportunities/${id}`);
+}
+
+/** Arrastar no kanban: move para outra etapa aberta e devolve o resultado para a tela. */
+export async function moveOpportunityTo(id: string, stageId: string): Promise<{ ok: boolean; error?: string }> {
+  const g = await guard("opportunities.update");
+  if (!g.ok) return { ok: false, error: g.state.error };
+  const supabase = await createClient();
+  const { data: stage } = await supabase.from("pipeline_stages").select("is_won, is_lost, probability").eq("id", stageId).maybeSingle();
+  if (!stage || stage.is_won || stage.is_lost) return { ok: false, error: "Etapa inválida." };
+  const { data, error } = await supabase.from("opportunities").update({ stage_id: stageId, probability: stage.probability }).eq("id", id).eq("status", "aberta").select("id");
+  if (error || !data?.length) return { ok: false, error: dbErrorMessage(error, "Não foi possível mover a negociação.") };
+  revalidatePath("/opportunities");
+  revalidatePath(`/opportunities/${id}`);
+  return { ok: true };
 }

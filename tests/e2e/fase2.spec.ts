@@ -70,7 +70,16 @@ test.describe.serial("Fase 2 — Comercial", () => {
     await page.getByRole("button", { name: "Criar negociação" }).click();
     await expect(page.getByText("Negociação criada no funil.")).toBeVisible();
     const card = page.locator("li", { hasText: `Performance ${RUN}` });
-    await card.getByRole("combobox").selectOption({ label: "Diagnóstico" });
+    // Arrasta o card até a coluna Diagnóstico, como no Pipedrive.
+    const from = await card.boundingBox();
+    const to = await page.locator("section[aria-label='Diagnóstico']").boundingBox();
+    await page.mouse.move(from!.x + from!.width / 2, from!.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(from!.x + from!.width / 2 + 20, from!.y + 60, { steps: 5 });
+    await page.mouse.move(to!.x + to!.width / 2, to!.y + 80, { steps: 15 });
+    await page.mouse.up();
+    await expect(page.locator("section[aria-label='Diagnóstico']").getByText(`Performance ${RUN}`)).toBeVisible();
+    await page.reload();
     await expect(page.locator("section[aria-label='Diagnóstico']").getByText(`Performance ${RUN}`)).toBeVisible();
     await shot(page, "f2-02-funil", false);
   });

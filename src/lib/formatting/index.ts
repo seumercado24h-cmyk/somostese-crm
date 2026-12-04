@@ -40,3 +40,8 @@ export function initials(name: string) {
 export function addDaysIso(days: number) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(Date.now() + days * 864e5));
 }
+
+/** Agora em milissegundos (fora do render puro, para cálculos de idade). */
+export function nowMs() {
+  return Date.now();
+}
