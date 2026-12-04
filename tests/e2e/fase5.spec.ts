@@ -80,4 +80,26 @@ test.describe.serial("Fase 5 — Automações", () => {
     await page.goto("/notifications");
     await expect(page.getByText(`Oportunidade de expansão: ${co}`)).toBeVisible();
   });
+
+  test("relatórios com filtros, comparação e exportação", async ({ page }) => {
+    await page.goto("/reports?periodo=year");
+    await expect(page.getByText("Total vendido").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vendas por vendedor" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Desempenho e produtividade da equipe" })).toBeVisible();
+    await expect(page.getByText(/vs\. anterior|hoje/).first()).toBeVisible();
+    await shot(page, "f5-02-relatorios");
+    await page.getByLabel("Colaborador").selectOption({ label: "Vendedora Teste" });
+    await page.getByRole("button", { name: "Filtrar" }).click();
+    await expect(page).toHaveURL(/colaborador=/);
+    await expect(page).toHaveURL(/periodo=year/);
+    const [xlsx] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Excel" }).click()]);
+    expect(xlsx.suggestedFilename()).toMatch(/\.xlsx$/);
+    await page.goto("/reports?periodo=year");
+    const [csv] = await Promise.all([page.waitForEvent("download"), page.locator("#equipe").getByRole("link", { name: "CSV" }).click()]);
+    expect(csv.suggestedFilename()).toMatch(/relatorio-equipe-.*\.csv$/);
+    const text = fs.readFileSync((await csv.path())!, "utf8");
+    expect(text).toContain("Colaborador;Leads;Vendas");
+    await page.goto("/imprimir/relatorio?periodo=year");
+    await expect(page.getByText("Relatório gerencial")).toBeVisible();
+  });
 });
