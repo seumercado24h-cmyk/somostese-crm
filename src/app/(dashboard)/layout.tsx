@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { Sidebar } from "@/components/layout/sidebar";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Header } from "@/components/layout/header";
@@ -12,6 +13,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .from("notifications")
     .select("id", { count: "exact", head: true })
     .is("read_at", null);
+  // Reserva das automações: se o agendador do banco não rodou nos últimos 10 minutos, roda depois de responder.
+  after(async () => { await supabase.rpc("run_automations", {}); });
   const permissions = s.permissions.toArray();
   const collapsed = (await cookies()).get("tese_sidebar_collapsed")?.value === "1";
 

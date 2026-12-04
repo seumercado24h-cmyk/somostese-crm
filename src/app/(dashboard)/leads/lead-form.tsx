@@ -15,7 +15,7 @@ export type LeadValues = {
   source: string | null; service_interest_id: string | null; owner_id: string | null; temperature: string; priority: string; status: string; notes: string | null;
 };
 
-export function LeadForm({ lead, members, services, currentUserId }: { lead?: LeadValues; members: Opt[]; services: Opt[]; currentUserId: string }) {
+export function LeadForm({ lead, members, services, currentUserId, autoDistribute = false }: { lead?: LeadValues; members: Opt[]; services: Opt[]; currentUserId: string; autoDistribute?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(saveLead, {});
   const fe = state.fieldErrors ?? {};
   const v = state.values;
@@ -44,7 +44,8 @@ export function LeadForm({ lead, members, services, currentUserId }: { lead?: Le
         </NativeSelect>
       </Field>
       <Field id="ownerId" label="Responsável" error={fe.ownerId}>
-        <NativeSelect id="ownerId" name="ownerId" defaultValue={val("ownerId", lead?.owner_id ?? currentUserId)}>
+        <NativeSelect id="ownerId" name="ownerId" defaultValue={val("ownerId", lead?.owner_id ?? (autoDistribute ? "auto" : currentUserId))}>
+          {autoDistribute && !lead && <option value="auto">Distribuir automaticamente (rodízio)</option>}
           {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </NativeSelect>
       </Field>

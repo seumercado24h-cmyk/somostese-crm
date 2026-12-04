@@ -10,12 +10,16 @@ export async function saveLead(_: FormState, fd: FormData): Promise<FormState> {
   const id = String(fd.get("id") ?? "");
   const g = await guard(id ? "leads.update" : "leads.create");
   if (!g.ok) return g.state;
-  const parsed = leadSchema.safeParse(Object.fromEntries(fd));
+  const raw = Object.fromEntries(fd);
+  // "auto": a automação de rodízio escolhe o vendedor (só no cadastro).
+  const auto = !id && raw.ownerId === "auto";
+  if (auto) raw.ownerId = "";
+  const parsed = leadSchema.safeParse(raw);
   if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error), values: formValues(fd) };
   const d = parsed.data;
   const row = {
     name: d.name, company_name: d.companyName, cnpj: d.cnpj, phone: d.phone, whatsapp: d.whatsapp, email: d.email,
-    source: d.source, service_interest_id: d.serviceInterestId, owner_id: d.ownerId ?? g.session.user.id,
+    source: d.source, service_interest_id: d.serviceInterestId, owner_id: d.ownerId ?? (auto ? null : g.session.user.id),
     temperature: d.temperature, priority: d.priority, notes: d.notes,
     ...(id ? { status: d.status } : {}),
   };

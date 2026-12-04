@@ -6,16 +6,16 @@ import { Button } from "@/components/ui/button";
 export type FilterSelect = { name: string; label: string; options: { value: string; label: string }[]; value?: string };
 
 /** Barra de busca e filtros enviada por GET (funciona sem JavaScript e mantém a URL compartilhável). */
-export function ListFilters({ action, q, placeholder, selects = [], clearHref, hidden = {} }: { action: string; q?: string; placeholder: string; selects?: FilterSelect[]; clearHref: string; hidden?: Record<string, string | undefined> }) {
+export function ListFilters({ action, q, placeholder, selects = [], clearHref, hidden = {}, hideSearch = false }: { action: string; q?: string; placeholder: string; selects?: FilterSelect[]; clearHref: string; hidden?: Record<string, string | undefined>; hideSearch?: boolean }) {
   const active = !!q || selects.some((s) => s.value);
   return (
     <form action={action} method="get" role="search" className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center">
       {Object.entries(hidden).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
-      <div className="relative flex-1">
+      {!hideSearch && <div className="relative flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <label htmlFor="q" className="sr-only">Buscar</label>
         <Input id="q" name="q" defaultValue={q} placeholder={placeholder} className="pl-9" />
-      </div>
+      </div>}
       {selects.map((s) => (
         <div key={s.name} className="lg:w-48">
           <label htmlFor={`f-${s.name}`} className="sr-only">{s.label}</label>
