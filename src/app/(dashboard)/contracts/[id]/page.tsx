@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { FolderKanban } from "lucide-react";
 import { requirePermission } from "@/lib/services/session";
 import { createClient } from "@/lib/supabase/server";
 import { CONTRACT_STATUS } from "@/lib/validation/commercial";
@@ -32,6 +34,9 @@ export default async function ContractPage({ params, searchParams }: { params: P
           {company && <Link className="font-medium text-foreground hover:underline" href={`/companies/${company.id}`}>{companyName(company)}</Link>}
           {sale && <> · gerado pela venda de {formatDate(sale.sold_at)}{sale.status === "cancelada" ? " (cancelada)" : ""}</>}
         </p>
+        {s.permissions.has("projects.create") && k.status === "ativo" && (
+          <Button size="sm" variant="outline" className="mt-3" asChild><Link href={`/projects/new?contract=${k.id}`}><FolderKanban aria-hidden />Criar projeto deste contrato</Link></Button>
+        )}
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <Card><CardHeader><CardDescription>Valor mensal</CardDescription><CardTitle className="text-2xl">{formatCurrency(Number(k.monthly_value))}</CardTitle></CardHeader></Card>
