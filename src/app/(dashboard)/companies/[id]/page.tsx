@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtSign, FilePlus2, Globe, KanbanSquare, Pencil, ShoppingBag, Trash2 } from "lucide-react";
+import { AtSign, FilePlus2, Globe, KanbanSquare, Pencil, ShoppingBag, Trash2, HeartPulse } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,6 +86,7 @@ export default async function CompanyPage({ params, searchParams }: { params: Pr
           <p className="text-sm text-muted-foreground">{c.trade_name ? c.legal_name : ""}{c.cnpj ? `${c.trade_name ? " · " : ""}CNPJ ${formatCnpj(c.cnpj)}` : ""}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {c.status === "cliente" && can("customer_success.read") && <Button variant="outline" size="sm" asChild><Link href={`/customer-success/${c.id}`}><HeartPulse aria-hidden />Customer Success</Link></Button>}
           {can("opportunities.create") && <Button variant="outline" size="sm" asChild><Link href={`/opportunities/new?company=${c.id}`}><KanbanSquare aria-hidden />Nova negociação</Link></Button>}
           {can("proposals.create") && <Button variant="outline" size="sm" asChild><Link href={`/proposals/new?company=${c.id}`}><FilePlus2 aria-hidden />Nova proposta</Link></Button>}
           {can("sales.create") && <Button size="sm" asChild><Link href={`/sales/new?company=${c.id}`}><ShoppingBag aria-hidden />Registrar venda</Link></Button>}
