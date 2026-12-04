@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, ListPlus, RefreshCw, Star } from "lucide-react";
+import { Check, ListPlus, RefreshCw, Sparkles, Star } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -74,6 +74,7 @@ export default async function CsClientPage({ params }: { params: Promise<{ id: s
             <form action={createPreventiveTask}><input type="hidden" name="companyId" value={id} /><Button type="submit" variant="outline"><ListPlus aria-hidden />Gerar tarefa preventiva</Button></form>
           )}
           <form action={recalculateHealth}><input type="hidden" name="companyId" value={id} /><Button type="submit" variant="outline"><RefreshCw aria-hidden />Recalcular</Button></form>
+          {s.permissions.has("ai.use") && <Button asChild variant="outline"><Link href={`/ai?tipo=cliente&id=${id}`}><Sparkles aria-hidden />Analisar com IA</Link></Button>}
           <Button asChild variant="ghost"><Link href={`/companies/${id}`}>Ficha da empresa</Link></Button>
         </div>
       </div>

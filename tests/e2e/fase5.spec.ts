@@ -102,4 +102,20 @@ test.describe.serial("Fase 5 — Automações", () => {
     await page.goto("/imprimir/relatorio?periodo=year");
     await expect(page.getByText("Relatório gerencial")).toBeVisible();
   });
+
+  test("IA mostra o estado de configuração e não finge resultados", async ({ page }) => {
+    await page.goto("/ai");
+    await expect(page.locator("#conteudo").getByRole("heading", { name: "Inteligência artificial" })).toBeVisible();
+    if (!process.env.E2E_AI_CONFIGURED) {
+      await expect(page.getByText("IA não configurada")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Analisar" })).toBeDisabled();
+    } else {
+      await page.getByRole("button", { name: "Analisar" }).click();
+      await expect(page.getByText("Selecione: cliente.")).toBeVisible();
+      await page.getByLabel("Cliente").selectOption({ index: 1 });
+      await page.getByRole("button", { name: "Analisar" }).click();
+      await expect(page.getByText(/chave da IA foi recusada|sem créditos|Não foi possível falar|permissão para este modelo/).or(page.getByLabel("Resultado da análise"))).toBeVisible({ timeout: 60_000 });
+    }
+    await shot(page, "f5-03-ia");
+  });
 });
