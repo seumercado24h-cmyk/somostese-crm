@@ -14,7 +14,8 @@ Use somente os dados fornecidos. Quando um dado faltar, diga que falta; nunca in
 Formato: títulos curtos começando com "## " e itens começando com "- ". Sem tabelas, sem negrito com asteriscos. Seja objetivo: no máximo cerca de 350 palavras.`;
 
 function apiKeyShape() {
-  return (process.env.ANTHROPIC_API_KEY ?? "").trim().replace(/^["']|["']$/g, "").trim();
+  // Tolera o que costuma vir junto ao colar: espaços, aspas e o próprio "ANTHROPIC_API_KEY=" na frente.
+  return (process.env.ANTHROPIC_API_KEY ?? "").trim().replace(/^(export\s+)?ANTHROPIC_API_KEY\s*[=:]\s*/i, "").replace(/^["']|["']$/g, "").trim();
 }
 
 export async function runAi(_: AiState, fd: FormData): Promise<AiState> {
